@@ -17,7 +17,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
 import java.util.Calendar;
-import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -48,9 +47,9 @@ public class MainActivity extends AppCompatActivity {
     private void createNotificationChannel() {
         NotificationChannel channel = new NotificationChannel(
                 CHANNEL_ID,
-                "アラーム",
+                getString(R.string.channel_name),
                 NotificationManager.IMPORTANCE_HIGH);
-        channel.setDescription("設定した時刻に通知します");
+        channel.setDescription(getString(R.string.channel_description));
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(channel);
     }
@@ -71,30 +70,38 @@ public class MainActivity extends AppCompatActivity {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private void setAlarm() {
-        Calendar cal = Calendar.getInstance();
-        cal.set(Calendar.HOUR_OF_DAY, timePicker.getHour());
-        cal.set(Calendar.MINUTE, timePicker.getMinute());
+    /**
+     * 次に鳴らす時刻を返す。今日のその時刻がもう過ぎていれば(ちょうど今も含む)、翌日の同じ時刻にする。
+     */
+    static Calendar nextTrigger(Calendar now, int hour, int minute) {
+        Calendar cal = (Calendar) now.clone();
+        cal.set(Calendar.HOUR_OF_DAY, hour);
+        cal.set(Calendar.MINUTE, minute);
         cal.set(Calendar.SECOND, 0);
         cal.set(Calendar.MILLISECOND, 0);
-
-        if (cal.getTimeInMillis() <= System.currentTimeMillis()) {
+        if (!cal.after(now)) {
             cal.add(Calendar.DAY_OF_YEAR, 1);
         }
+        return cal;
+    }
+
+    private void setAlarm() {
+        int hour = timePicker.getHour();
+        int minute = timePicker.getMinute();
+        Calendar cal = nextTrigger(Calendar.getInstance(), hour, minute);
 
         AlarmManager am = getSystemService(AlarmManager.class);
         am.setExactAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), buildPendingIntent());
 
-        statusText.setText(String.format(Locale.JAPAN,
-                "%02d:%02d にセット済み", timePicker.getHour(), timePicker.getMinute()));
-        Toast.makeText(this, "アラームをセットしました", Toast.LENGTH_SHORT).show();
+        statusText.setText(getString(R.string.status_set, hour, minute));
+        Toast.makeText(this, R.string.toast_set, Toast.LENGTH_SHORT).show();
     }
 
     private void cancelAlarm() {
         AlarmManager am = getSystemService(AlarmManager.class);
         am.cancel(buildPendingIntent());
-        statusText.setText("未設定");
-        Toast.makeText(this, "解除しました", Toast.LENGTH_SHORT).show();
+        statusText.setText(R.string.status_none);
+        Toast.makeText(this, R.string.toast_cancel, Toast.LENGTH_SHORT).show();
     }
 }

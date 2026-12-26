@@ -27,6 +27,13 @@
 | `app/src/main/res/layout/activity_main.xml` | 画面の部品の並び |
 | `app/src/main/AndroidManifest.xml` | 権限とレシーバーの登録 |
 
+## テスト
+次に鳴らす時刻の計算(`MainActivity.nextTrigger`)を、6つのケースで確かめています。今日のまだ来ていない時刻、過ぎた時刻、ちょうど今の時刻、同じ分の途中、大みそかから元日へのまたぎ、秒をそろえる処理です。
+
+```
+./gradlew testDebugUnitTest
+```
+
 ## 動かし方
 1. Android Studio でこのフォルダを開く
 2. エミュレーターか実機を選んで「Run」を押す

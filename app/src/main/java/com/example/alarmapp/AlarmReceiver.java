@@ -19,8 +19,8 @@ public class AlarmReceiver extends BroadcastReceiver {
 
         Notification n = new NotificationCompat.Builder(context, MainActivity.CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle("アラーム")
-                .setContentText("設定した時刻になりました")
+                .setContentTitle(context.getString(R.string.notify_title))
+                .setContentText(context.getString(R.string.notify_text))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setDefaults(NotificationCompat.DEFAULT_ALL)
                 .setAutoCancel(true)
